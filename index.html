@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hidden Surprise</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #fef9f9, #e0f7fa);
+  overflow: hidden;
+  text-align: center;
+}
+
+/* Messages & main container */
+#messages, #main-sorry {
+  position: relative;
+  z-index: 10;
+  width: 90%;
+  max-width: 400px;
+}
+.message {
+  font-size: 2rem;
+  color: #ff4d6d;
+  margin: 25px 0;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.6);
+  box-shadow: 0 5px 20px rgba(255,77,109,0.3);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.next-btn {
+  display: none;
+  margin-top: 20px;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 25px;
+  background: #ff6b81;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.next-btn:hover { background: #ff1e4d; transform: scale(1.1); }
+
+/* Main Sorry card */
+#main-sorry { display: none; flex-direction: column; align-items: center; }
+#main-sorry .card {
+  background: #fff0f5;
+  padding: 35px 25px;
+  border-radius: 25px;
+  box-shadow: 0 10px 25px rgba(255,77,109,0.3);
+  position: relative;
+  opacity: 0;
+  animation: fadeIn 1.5s forwards;
+}
+#main-sorry h1 {
+  font-size: 2.5rem;
+  color: #ff4d6d;
+  text-shadow: 0 0 8px #ffb6c1, 0 0 15px #ffc0cb;
+  margin-bottom: 20px;
+}
+#main-sorry .forgive-btn {
+  padding: 12px 30px;
+  border: none;
+  border-radius: 25px;
+  background: #ff6b81;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+#main-sorry .forgive-btn:hover { background: #ff1e4d; transform: scale(1.1); }
+
+/* Floating hearts */
+.floating-heart {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #ff6b81;
+  transform: rotate(45deg);
+  opacity: 0.8;
+  animation: floatUp linear infinite;
+}
+.floating-heart::before, .floating-heart::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #ff6b81;
+  border-radius: 50%;
+}
+.floating-heart::before { top:-10px; left:0; }
+.floating-heart::after { left:-10px; top:0; }
+
+/* Tulips (left & right) */
+.tulip {
+  position: absolute;
+  bottom: 0;
+  width: 25px;
+  height: 50px;
+  background: pink;
+  border-radius: 0 0 5px 5px;
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  animation: sway 3s ease-in-out infinite alternate;
+}
+.tulip-left { left: 20px; }
+.tulip-right { right: 20px; }
+
+/* Tulip swaying animation */
+@keyframes sway {
+  0% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+  100% { transform: rotate(-5deg); }
+}
+
+/* Floating animation for hearts */
+@keyframes floatUp {
+  0% { transform: translateY(100vh) rotate(0deg);}
+  50% { transform: rotate(10deg);}
+  100% { transform: translateY(-10vh) rotate(-10deg);}
+}
+
+/* Fade-in for card */
+@keyframes fadeIn {
+  from { opacity:0; transform: translateY(20px);}
+  to { opacity:1; transform: translateY(0);}
+}
+
+/* Typing effect for Sorry text */
+#main-sorry h1 span {
+  border-right: 2px solid #ff4d6d;
+  white-space: nowrap;
+  overflow: hidden;
+  display: inline-block;
+  animation: typing 2.5s steps(20) forwards;
+}
+@keyframes typing { from { width: 0; } to { width: 100%; } }
+</style>
+</head>
+<body>
+
+<!-- Cute messages -->
+<div id="messages">
+  <div class="message">Hey you! 😊</div>
+  <div class="message">I was thinking about you 🌸</div>
+  <div class="message">And realized…</div>
+  <div class="message">I really need to say…</div>
+  <button class="next-btn">Next 💛</button>
+</div>
+
+<!-- Main Sorry card -->
+<div id="main-sorry">
+  <div class="card">
+    <h1><span>I'm Really Sorry 💔</span></h1>
+    <button class="forgive-btn" onclick="alert('Thank you for forgiving me ❤️')">Forgive Me 💖</button>
+  </div>
+</div>
+
+<!-- Tulips -->
+<div class="tulip tulip-left"></div>
+<div class="tulip tulip-right"></div>
+
+<script>
+// MESSAGE LOGIC
+let messages = document.querySelectorAll('.message');
+let index = 0;
+const nextBtn = document.querySelector('.next-btn');
+const messagesDiv = document.getElementById('messages');
+const mainSorry = document.getElementById('main-sorry');
+
+// Show first message
+messages[index].style.opacity = 1;
+nextBtn.style.display = 'block';
+
+// Next button click
+nextBtn.addEventListener('click', () => {
+  messages[index].style.opacity = 0;
+  index++;
+  if(index < messages.length){
+    messages[index].style.opacity = 1;
+  } else {
+    messagesDiv.style.display = 'none';
+    mainSorry.style.display = 'flex';
+    animateHearts();
+  }
+});
+
+// Floating hearts
+function animateHearts(){
+  for(let i=0;i<15;i++){
+    let heart = document.createElement('div');
+    heart.className = 'floating-heart';
+    heart.style.left = Math.random()*100+'vw';
+    heart.style.animationDuration = (4+Math.random()*3)+'s';
+    heart.style.width = heart.style.height = (15+Math.random()*15)+'px';
+    document.body.appendChild(heart);
+  }
+}
+</script>
+
+</body>
+</html>
